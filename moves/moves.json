@@ -14,7 +14,12 @@
     "steps": [
       "Look at something at least 6 meters away.",
       "Blink slowly until the time ends."
-    ]
+    ],
+    "poses": [
+      "look-left",
+      "look-right"
+    ],
+    "tempo": 2.5
   },
   {
     "id": "neck-tilt",
@@ -31,7 +36,12 @@
     "steps": [
       "Sit tall and lower one ear toward the shoulder.",
       "Hold for 15 seconds, then change sides."
-    ]
+    ],
+    "poses": [
+      "neck-left",
+      "neck-right"
+    ],
+    "tempo": 3
   },
   {
     "id": "chin-tuck",
@@ -48,7 +58,12 @@
     "steps": [
       "Look straight ahead and slide your chin back.",
       "Hold for 3 seconds, relax and repeat."
-    ]
+    ],
+    "poses": [
+      "chin-forward",
+      "chin-back"
+    ],
+    "tempo": 2
   },
   {
     "id": "shoulder-rolls",
@@ -65,7 +80,12 @@
     "steps": [
       "Roll both shoulders backward slowly.",
       "Change direction halfway."
-    ]
+    ],
+    "poses": [
+      "stand",
+      "shoulders-up"
+    ],
+    "tempo": 1.2
   },
   {
     "id": "shoulder-blade-squeeze",
@@ -83,7 +103,12 @@
     "steps": [
       "Sit tall and pull your shoulder blades together.",
       "Hold for 3 seconds, relax and repeat."
-    ]
+    ],
+    "poses": [
+      "blades-open",
+      "blades-closed"
+    ],
+    "tempo": 1.8
   },
   {
     "id": "wrist-circles",
@@ -100,7 +125,12 @@
     "steps": [
       "Make loose fists and circle both wrists.",
       "Change direction halfway."
-    ]
+    ],
+    "poses": [
+      "wrists-up",
+      "wrists-down"
+    ],
+    "tempo": 0.8
   },
   {
     "id": "wrist-stretch",
@@ -117,7 +147,12 @@
     "steps": [
       "Hold one arm straight with the palm up.",
       "Gently pull the fingers back for 15 seconds, then change hands."
-    ]
+    ],
+    "poses": [
+      "arm-out",
+      "arm-pulled"
+    ],
+    "tempo": 3
   },
   {
     "id": "seated-twist",
@@ -134,7 +169,12 @@
     "steps": [
       "Sit tall with both feet on the floor.",
       "Turn your upper body and hold for 15 seconds, then change sides."
-    ]
+    ],
+    "poses": [
+      "sit",
+      "twist-left"
+    ],
+    "tempo": 3
   },
   {
     "id": "standing-back-bend",
@@ -151,7 +191,12 @@
     "steps": [
       "Stand with your hands on your hips.",
       "Lean back gently, return and repeat."
-    ]
+    ],
+    "poses": [
+      "stand",
+      "back-bend"
+    ],
+    "tempo": 2
   },
   {
     "id": "seated-leg-raise",
@@ -169,7 +214,12 @@
     "steps": [
       "Sit tall and straighten one leg.",
       "Hold for 5 seconds, then change legs."
-    ]
+    ],
+    "poses": [
+      "sit",
+      "leg-out"
+    ],
+    "tempo": 2
   },
   {
     "id": "calf-raises",
@@ -186,7 +236,12 @@
     "steps": [
       "Stand behind your chair and hold it lightly.",
       "Rise onto your toes, then lower slowly."
-    ]
+    ],
+    "poses": [
+      "stand",
+      "on-toes"
+    ],
+    "tempo": 1.2
   },
   {
     "id": "water-walk",
@@ -203,7 +258,12 @@
     "steps": [
       "Walk to get a glass of water.",
       "Take the longer way back."
-    ]
+    ],
+    "poses": [
+      "stride-a",
+      "stride-b"
+    ],
+    "tempo": 0.6
   },
   {
     "id": "desk-push-up",
@@ -222,7 +282,12 @@
     "steps": [
       "Put your hands on a heavy desk that cannot slide.",
       "Lower your chest toward it, then push back."
-    ]
+    ],
+    "poses": [
+      "desk-up",
+      "desk-down"
+    ],
+    "tempo": 1.4
   },
   {
     "id": "squats",
@@ -238,7 +303,12 @@
     "steps": [
       "Stand with your feet shoulder-width apart.",
       "Sit back and down, then stand up."
-    ]
+    ],
+    "poses": [
+      "squat-up",
+      "squat-down"
+    ],
+    "tempo": 1.4
   },
   {
     "id": "lunges",
@@ -254,7 +324,12 @@
     "steps": [
       "Step forward and lower the back knee.",
       "Push back up and change legs."
-    ]
+    ],
+    "poses": [
+      "stand",
+      "lunge"
+    ],
+    "tempo": 1.5
   },
   {
     "id": "glute-bridge",
@@ -271,7 +346,12 @@
     "steps": [
       "Lie on your back with your knees bent.",
       "Lift your hips, hold for 2 seconds and lower."
-    ]
+    ],
+    "poses": [
+      "bridge-down",
+      "bridge-up"
+    ],
+    "tempo": 1.6
   },
   {
     "id": "plank",
@@ -288,7 +368,12 @@
     "steps": [
       "Rest on your forearms and toes.",
       "Keep your body in a straight line and breathe."
-    ]
+    ],
+    "poses": [
+      "plank-a",
+      "plank-b"
+    ],
+    "tempo": 2
   },
   {
     "id": "push-ups",
@@ -306,7 +391,12 @@
     "steps": [
       "Start with your hands under your shoulders.",
       "Lower your chest, then push up."
-    ]
+    ],
+    "poses": [
+      "push-up",
+      "push-down"
+    ],
+    "tempo": 1.2
   },
   {
     "id": "jumping-jacks",
@@ -324,7 +414,12 @@
     "steps": [
       "Jump your feet apart as your arms go up.",
       "Jump back and repeat."
-    ]
+    ],
+    "poses": [
+      "stand",
+      "jack-open"
+    ],
+    "tempo": 0.5
   },
   {
     "id": "mountain-climbers",
@@ -343,6 +438,11 @@
     "steps": [
       "Start at the top of a push-up.",
       "Bring one knee toward your chest, then switch."
-    ]
+    ],
+    "poses": [
+      "climb-left",
+      "climb-right"
+    ],
+    "tempo": 0.45
   }
 ]

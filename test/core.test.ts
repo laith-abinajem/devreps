@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { canPrompt, HistoryEntry, Limits, Move, nextIntensity, Outcome, parseMoves, PickContext, pickMove, score } from "../src/core";
+import { canPrompt, HistoryEntry, Limits, Move, nextIntensity, Outcome, parseMoves, parsePoses, PickContext, pickMove, score } from "../src/core";
 
-const moves = parseMoves(JSON.parse(readFileSync(join(process.cwd(), "moves/moves.json"), "utf8")));
+const load = (name: string): unknown => JSON.parse(readFileSync(join(process.cwd(), "moves", name), "utf8"));
+const poses = parsePoses(load("poses.json"));
+const moves = parseMoves(load("moves.json"), poses);
 const now = new Date(2026, 0, 15, 12, 0);
 const minutesAgo = (minutes: number) => now.getTime() - minutes * 60_000;
 const entry = (moveId: string, minutes: number, outcome: Outcome = "done"): HistoryEntry => ({
@@ -39,8 +41,10 @@ test("ships 20 valid moves", () => assert.equal(moves.length, 20));
 
 test("reports every problem in contributed moves", () => {
   const bad = [{ ...find("squats"), places: ["gym"], seconds: 0 }, find("plank"), find("plank")];
-  assert.throws(() => parseMoves(bad), /squats: places[\s\S]*squats: seconds[\s\S]*plank: id is used twice/);
-  assert.throws(() => parseMoves({}), /must be a list/);
+  assert.throws(() => parseMoves(bad, poses), /squats: places[\s\S]*squats: seconds[\s\S]*plank: id is used twice/);
+  assert.throws(() => parseMoves({}, poses), /must be a list/);
+  assert.throws(() => parseMoves([{ ...find("squats"), poses: ["stand", "fly"] }], poses), /squats: poses/);
+  assert.throws(() => parsePoses({ a: { joints: {} } }), /a: head/);
 });
 
 test("never suggests home moves in the office", () => {

@@ -59,7 +59,7 @@ test("reads quiet hours", () => {
 });
 
 test("computes the graph, streak, areas and week", () => {
-  const move: Move = { id: "a", name: "A", places: ["home"], areas: ["legs"], seconds: 60, intensity: 1, steps: ["x"] };
+  const move: Move = { id: "a", name: "A", places: ["home"], areas: ["legs"], seconds: 60, intensity: 1, steps: ["x"], poses: ["a", "b"], tempo: 1 };
   const at = (back: number) => new Date(2026, 2, 31 - back, 9).getTime();
   const history = [0, 0, 1, 2, 4, 9].map((back) => ({ moveId: "a", at: at(back), outcome: "done" as const }));
   history.push({ moveId: "a", at: at(3), outcome: "skipped" as never });

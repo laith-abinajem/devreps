@@ -4,10 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Activity, Coach, CoachSettings } from "../src/coach";
-import { Move, parseMoves } from "../src/core";
+import { Move, parseMoves, parsePoses } from "../src/core";
 import { State, Store } from "../src/store";
 
-const moves = parseMoves(JSON.parse(readFileSync(join(process.cwd(), "moves/moves.json"), "utf8")));
+const load = (name: string): unknown => JSON.parse(readFileSync(join(process.cwd(), "moves", name), "utf8"));
+const moves = parseMoves(load("moves.json"), parsePoses(load("poses.json")));
 const START = new Date(2026, 0, 15, 10, 0).getTime();
 
 function setup(state: Partial<State> = { place: "home" }, settings: Partial<CoachSettings> = {}) {
