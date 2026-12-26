@@ -27,10 +27,7 @@ const EMPTY: State = {
   version: 1, injuries: [], sore: {}, maxIntensity: 1, levelChangedAt: 0, pausedUntil: 0, history: [], durations: {},
 };
 
-/**
- * Keeps all data in one local file. Every access reads the file, because each
- * VS Code window runs its own copy of the extension.
- */
+/** One local file, read on every access because each VS Code window runs its own copy of the extension. */
 export class Store {
   constructor(
     private readonly file: string,

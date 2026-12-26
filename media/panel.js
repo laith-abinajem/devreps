@@ -1,6 +1,5 @@
 // @ts-check
 (() => {
-  // @ts-ignore: provided by VS Code inside a webview.
   const vscode = acquireVsCodeApi();
   const SVG = "http://www.w3.org/2000/svg";
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
@@ -15,6 +14,7 @@
   /** @param {string} type @param {object} [data] */
   const send = (type, data) => vscode.postMessage({ type, ...data });
 
+  /** @type {Record<string, string>} */
   const PROPS = { chair: "M30 40V90M30 68H50V90", desk: "M72 57H96M92 57V90" };
   /** @type {any} */
   let state;
@@ -36,7 +36,6 @@
     const [x, y] = at("head").split(" ");
     $("head").setAttribute("cx", x);
     $("head").setAttribute("cy", y);
-    // @ts-ignore: pose data is checked by the extension.
     $("prop").setAttribute("d", from.prop ? PROPS[from.prop] : "");
   }
 

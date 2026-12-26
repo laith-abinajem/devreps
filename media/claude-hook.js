@@ -1,6 +1,4 @@
-// Claude Code runs this when it starts and stops working. It records only the
-// session id, the folder and the time, never the prompt. It prints nothing,
-// because Claude Code adds a hook's output to the conversation.
+// Never records the prompt, and prints nothing: Claude Code adds hook output to the conversation.
 const { mkdirSync, readFileSync, renameSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
 

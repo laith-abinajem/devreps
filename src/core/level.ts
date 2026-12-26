@@ -2,10 +2,7 @@ import { HistoryEntry, Intensity } from "./types";
 
 const STREAK = 3;
 
-/**
- * Suggests the next intensity cap from the latest answers. Pass only the
- * entries since the cap last changed, so one streak moves it one step.
- */
+/** The next intensity cap. Pass only entries since the last change, so one streak moves it one step. */
 export function nextIntensity(current: Intensity, sinceChange: readonly HistoryEntry[]): Intensity {
   const answers = sinceChange
     .filter((entry) => entry.outcome === "easy" || entry.outcome === "done" || entry.outcome === "hard")

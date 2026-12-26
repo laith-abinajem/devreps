@@ -125,7 +125,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p .",
+    "build": "tsc -p . && tsc -p media",
     "test": "npm run build && node --test out/test/*.test.js",
     "test:smoke": "npm run build && node out/test/smoke/run.js",
     "package": "npm run build && vsce package"

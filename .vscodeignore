@@ -3,6 +3,9 @@
 !README.md
 !CHANGELOG.md
 !LICENSE
-!media/**
+!media/*.js
+!media/*.css
+!media/*.png
+!media/*.svg
 !moves/**
 !out/src/**
