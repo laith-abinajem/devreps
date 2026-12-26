@@ -42,3 +42,11 @@ export function canPrompt(history: readonly HistoryEntry[], limits: Limits, now:
   if (sinceLast < limits.minGapMinutes * MINUTE) return { allowed: false, reason: "too-soon" };
   return { allowed: true };
 }
+
+/** Reads "HH:MM-HH:MM", or returns undefined when the text is not a valid range. */
+export function parseQuietHours(text: string): QuietHours | undefined {
+  const match = /^\s*([01]?\d|2[0-3]):([0-5]\d)\s*-\s*([01]?\d|2[0-3]):([0-5]\d)\s*$/.exec(text);
+  if (match === null) return undefined;
+  const [startHour, startMinute, endHour, endMinute] = match.slice(1).map(Number) as [number, number, number, number];
+  return { start: startHour * 60 + startMinute, end: endHour * 60 + endMinute };
+}

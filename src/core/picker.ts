@@ -13,7 +13,7 @@ export interface PickContext {
   now: number;
 }
 
-const wasPerformed = (entry: HistoryEntry) =>
+export const wasPerformed = (entry: HistoryEntry) =>
   entry.outcome === "done" || entry.outcome === "easy" || entry.outcome === "hard";
 
 export function isAllowed(move: Move, { profile, waitSeconds }: PickContext): boolean {
