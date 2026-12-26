@@ -2,22 +2,139 @@
   "name": "devreps",
   "displayName": "DevReps",
   "description": "Short training moves while your builds, tests and AI agents run.",
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "publisher": "laith-abinajem",
   "private": true,
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/laith-abinajem/devreps.git"
   },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "exercise",
+    "stretch",
+    "break",
+    "health",
+    "claude"
+  ],
+  "icon": "media/icon.png",
   "engines": {
-    "node": ">=20"
+    "vscode": "^1.93.0",
+    "node": ">=22"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./out/src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "devreps.moveNow",
+        "title": "Move Now",
+        "category": "DevReps"
+      },
+      {
+        "command": "devreps.openPanel",
+        "title": "Open Panel",
+        "category": "DevReps"
+      },
+      {
+        "command": "devreps.switchPlace",
+        "title": "Switch Between Office and Home",
+        "category": "DevReps"
+      },
+      {
+        "command": "devreps.setup",
+        "title": "Set Up",
+        "category": "DevReps"
+      },
+      {
+        "command": "devreps.pause",
+        "title": "Pause or Resume for an Hour",
+        "category": "DevReps"
+      },
+      {
+        "command": "devreps.connectClaude",
+        "title": "Connect Claude Code",
+        "category": "DevReps"
+      },
+      {
+        "command": "devreps.disconnectClaude",
+        "title": "Disconnect Claude Code",
+        "category": "DevReps"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "devreps",
+          "title": "DevReps",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "devreps": [
+        {
+          "type": "webview",
+          "id": "devreps.panel",
+          "name": "DevReps"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "DevReps",
+      "properties": {
+        "devreps.dailyLimit": {
+          "type": "integer",
+          "default": 10,
+          "minimum": 1,
+          "description": "The most prompts per day."
+        },
+        "devreps.minGapMinutes": {
+          "type": "integer",
+          "default": 25,
+          "minimum": 1,
+          "description": "The shortest time between two prompts, in minutes."
+        },
+        "devreps.quietHours": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Times without prompts, such as meetings. Write each one like `12:00-13:00`."
+        },
+        "devreps.desktopNotifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a desktop notification when you are in another app."
+        },
+        "devreps.celebrate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Suggest a short move after passing tests and commits."
+        }
+      }
+    }
   },
   "scripts": {
     "build": "tsc -p .",
-    "test": "npm run build && node --test out/test/*.test.js"
+    "test": "npm run build && node --test out/test/*.test.js",
+    "test:smoke": "npm run build && node out/test/smoke/run.js",
+    "package": "npm run build && vsce package"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",
+    "@types/vscode": "1.93",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
     "typescript": "^5.9.3"
   }
 }
