@@ -1,0 +1,348 @@
+[
+  {
+    "id": "look-away",
+    "name": "Look away",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "eyes"
+    ],
+    "seconds": 20,
+    "intensity": 1,
+    "steps": [
+      "Look at something at least 6 meters away.",
+      "Blink slowly until the time ends."
+    ]
+  },
+  {
+    "id": "neck-tilt",
+    "name": "Neck tilt",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "neck"
+    ],
+    "seconds": 30,
+    "intensity": 1,
+    "steps": [
+      "Sit tall and lower one ear toward the shoulder.",
+      "Hold for 15 seconds, then change sides."
+    ]
+  },
+  {
+    "id": "chin-tuck",
+    "name": "Chin tuck",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "neck"
+    ],
+    "seconds": 20,
+    "intensity": 1,
+    "steps": [
+      "Look straight ahead and slide your chin back.",
+      "Hold for 3 seconds, relax and repeat."
+    ]
+  },
+  {
+    "id": "shoulder-rolls",
+    "name": "Shoulder rolls",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "shoulders"
+    ],
+    "seconds": 20,
+    "intensity": 1,
+    "steps": [
+      "Roll both shoulders backward slowly.",
+      "Change direction halfway."
+    ]
+  },
+  {
+    "id": "shoulder-blade-squeeze",
+    "name": "Shoulder blade squeeze",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "shoulders",
+      "back"
+    ],
+    "seconds": 30,
+    "intensity": 1,
+    "steps": [
+      "Sit tall and pull your shoulder blades together.",
+      "Hold for 3 seconds, relax and repeat."
+    ]
+  },
+  {
+    "id": "wrist-circles",
+    "name": "Wrist circles",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "wrists"
+    ],
+    "seconds": 20,
+    "intensity": 1,
+    "steps": [
+      "Make loose fists and circle both wrists.",
+      "Change direction halfway."
+    ]
+  },
+  {
+    "id": "wrist-stretch",
+    "name": "Wrist stretch",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "wrists"
+    ],
+    "seconds": 30,
+    "intensity": 1,
+    "steps": [
+      "Hold one arm straight with the palm up.",
+      "Gently pull the fingers back for 15 seconds, then change hands."
+    ]
+  },
+  {
+    "id": "seated-twist",
+    "name": "Seated twist",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "back"
+    ],
+    "seconds": 30,
+    "intensity": 1,
+    "steps": [
+      "Sit tall with both feet on the floor.",
+      "Turn your upper body and hold for 15 seconds, then change sides."
+    ]
+  },
+  {
+    "id": "standing-back-bend",
+    "name": "Standing back bend",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "back"
+    ],
+    "seconds": 20,
+    "intensity": 1,
+    "steps": [
+      "Stand with your hands on your hips.",
+      "Lean back gently, return and repeat."
+    ]
+  },
+  {
+    "id": "seated-leg-raise",
+    "name": "Seated leg raise",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "legs",
+      "core"
+    ],
+    "seconds": 40,
+    "intensity": 1,
+    "steps": [
+      "Sit tall and straighten one leg.",
+      "Hold for 5 seconds, then change legs."
+    ]
+  },
+  {
+    "id": "calf-raises",
+    "name": "Calf raises",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "calves"
+    ],
+    "seconds": 40,
+    "intensity": 1,
+    "steps": [
+      "Stand behind your chair and hold it lightly.",
+      "Rise onto your toes, then lower slowly."
+    ]
+  },
+  {
+    "id": "water-walk",
+    "name": "Walk for water",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "legs"
+    ],
+    "seconds": 120,
+    "intensity": 1,
+    "steps": [
+      "Walk to get a glass of water.",
+      "Take the longer way back."
+    ]
+  },
+  {
+    "id": "desk-push-up",
+    "name": "Desk push-up",
+    "places": [
+      "office",
+      "home"
+    ],
+    "areas": [
+      "chest",
+      "shoulders",
+      "wrists"
+    ],
+    "seconds": 45,
+    "intensity": 2,
+    "steps": [
+      "Put your hands on a heavy desk that cannot slide.",
+      "Lower your chest toward it, then push back."
+    ]
+  },
+  {
+    "id": "squats",
+    "name": "Squats",
+    "places": [
+      "home"
+    ],
+    "areas": [
+      "legs"
+    ],
+    "seconds": 45,
+    "intensity": 2,
+    "steps": [
+      "Stand with your feet shoulder-width apart.",
+      "Sit back and down, then stand up."
+    ]
+  },
+  {
+    "id": "lunges",
+    "name": "Lunges",
+    "places": [
+      "home"
+    ],
+    "areas": [
+      "legs"
+    ],
+    "seconds": 60,
+    "intensity": 2,
+    "steps": [
+      "Step forward and lower the back knee.",
+      "Push back up and change legs."
+    ]
+  },
+  {
+    "id": "glute-bridge",
+    "name": "Glute bridge",
+    "places": [
+      "home"
+    ],
+    "areas": [
+      "legs",
+      "back"
+    ],
+    "seconds": 45,
+    "intensity": 2,
+    "steps": [
+      "Lie on your back with your knees bent.",
+      "Lift your hips, hold for 2 seconds and lower."
+    ]
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "places": [
+      "home"
+    ],
+    "areas": [
+      "core",
+      "shoulders"
+    ],
+    "seconds": 30,
+    "intensity": 2,
+    "steps": [
+      "Rest on your forearms and toes.",
+      "Keep your body in a straight line and breathe."
+    ]
+  },
+  {
+    "id": "push-ups",
+    "name": "Push-ups",
+    "places": [
+      "home"
+    ],
+    "areas": [
+      "chest",
+      "shoulders",
+      "wrists"
+    ],
+    "seconds": 45,
+    "intensity": 3,
+    "steps": [
+      "Start with your hands under your shoulders.",
+      "Lower your chest, then push up."
+    ]
+  },
+  {
+    "id": "jumping-jacks",
+    "name": "Jumping jacks",
+    "places": [
+      "home"
+    ],
+    "areas": [
+      "legs",
+      "calves",
+      "shoulders"
+    ],
+    "seconds": 45,
+    "intensity": 3,
+    "steps": [
+      "Jump your feet apart as your arms go up.",
+      "Jump back and repeat."
+    ]
+  },
+  {
+    "id": "mountain-climbers",
+    "name": "Mountain climbers",
+    "places": [
+      "home"
+    ],
+    "areas": [
+      "core",
+      "legs",
+      "shoulders",
+      "wrists"
+    ],
+    "seconds": 40,
+    "intensity": 3,
+    "steps": [
+      "Start at the top of a push-up.",
+      "Bring one knee toward your chest, then switch."
+    ]
+  }
+]

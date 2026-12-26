@@ -1,0 +1,44 @@
+import { HistoryEntry } from "./types";
+
+const MINUTE = 60 * 1000;
+const IGNORES_BEFORE_PAUSE = 2;
+const IGNORE_PAUSE = 60 * MINUTE;
+
+export interface QuietHours {
+  /** Minutes after local midnight. An end before the start runs past midnight. */
+  start: number;
+  end: number;
+}
+
+export interface Limits {
+  dailyLimit: number;
+  minGapMinutes: number;
+  quietHours: readonly QuietHours[];
+}
+
+export type Decision = { allowed: true } | { allowed: false; reason: "quiet-hours" | "daily-limit" | "too-soon" | "ignored" };
+
+function isQuiet({ start, end }: QuietHours, minute: number): boolean {
+  return start <= end ? minute >= start && minute < end : minute >= start || minute < end;
+}
+
+/** Decides whether a prompt may be shown now. */
+export function canPrompt(history: readonly HistoryEntry[], limits: Limits, now: Date): Decision {
+  const minute = now.getHours() * 60 + now.getMinutes();
+  if (limits.quietHours.some((hours) => isQuiet(hours, minute))) return { allowed: false, reason: "quiet-hours" };
+
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const today = history.filter((entry) => entry.at >= midnight && entry.outcome !== "ignored");
+  if (today.length >= limits.dailyLimit) return { allowed: false, reason: "daily-limit" };
+
+  const recent = [...history].sort((a, b) => b.at - a.at);
+  const last = recent[0];
+  if (last === undefined) return { allowed: true };
+
+  const sinceLast = now.getTime() - last.at;
+  const lastFew = recent.slice(0, IGNORES_BEFORE_PAUSE);
+  const allIgnored = lastFew.length === IGNORES_BEFORE_PAUSE && lastFew.every((entry) => entry.outcome === "ignored");
+  if (allIgnored && sinceLast < IGNORE_PAUSE) return { allowed: false, reason: "ignored" };
+  if (sinceLast < limits.minGapMinutes * MINUTE) return { allowed: false, reason: "too-soon" };
+  return { allowed: true };
+}
