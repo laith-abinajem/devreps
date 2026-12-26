@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 
 # Compiled output
 out/
+
+# Packaged extension
+*.vsix
