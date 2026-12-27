@@ -2,7 +2,9 @@
 
 Short training moves while your builds, tests and AI agents run.
 
-DevReps suggests a move that fits the time you have to wait, shows it with an animated character, and stays quiet the rest of the time. It is in early development and not on the Marketplace yet.
+DevReps suggests a move that fits the time you have to wait, shows it with an animated character, and stays quiet the rest of the time. It is in early development.
+
+![The DevReps panel suggests calf raises, desk push-ups and squats while tests, Claude Code and a build run](media/demo.gif)
 
 ## What it does
 
