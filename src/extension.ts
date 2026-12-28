@@ -24,16 +24,20 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   });
   const target = desktopTarget(process.platform, vscode.env.remoteName);
   let desktopFailed = false;
+  let closeOffer: () => void = () => undefined;
 
   const coach: Coach = new Coach(moves, store, readSettings, {
+    // VS Code hides a message with buttons after a few seconds, but keeps a progress message until it ends.
     offer: (move, reason, answer) => {
-      void vscode.window
-        .showInformationMessage(`${reason}: ${move.name}, ${move.seconds} seconds?`, "Start", "Skip")
-        .then((choice) => {
-          if (choice === undefined) return;
-          answer(choice === "Start" ? "start" : "skip");
-          if (choice === "Start") void showPanel();
-        });
+      const options = {
+        location: vscode.ProgressLocation.Notification,
+        title: `${reason}: ${move.name}, ${move.seconds} seconds? [Start](command:devreps.start) | [In\u00a010\u00a0minutes](command:devreps.later)`,
+        cancellable: true,
+      };
+      void vscode.window.withProgress(options, (_progress, token) => {
+        token.onCancellationRequested(() => answer("skip"));
+        return new Promise<void>((resolve) => (closeOffer = resolve));
+      });
     },
     desktop: (title, body) => {
       if (target === undefined || desktopFailed) return;
@@ -48,7 +52,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         if (choice === "Yes") moved();
       });
     },
-    changed: () => refresh(),
+    changed: () => {
+      if (coach.current?.phase !== "offered") closeOffer();
+      refresh();
+    },
   }, {
     now: Date.now,
     after: (ms, run) => {
@@ -65,7 +72,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const showPanel = () => vscode.commands.executeCommand(`${Panel.viewId}.focus`);
   const moveNow = () => {
     if (coach.moveNow()) void showPanel();
-    else void vscode.window.showInformationMessage("No move fits right now. Check your injuries and sore areas.");
+    else void warnNoMoves();
   };
 
   const panel = new Panel(context.extensionUri, moves, poses, store, coach, {
@@ -101,7 +108,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
   async function setup(): Promise<void> {
     if (!(await askPlace())) return;
-    const state = store.read();
     const levels: (vscode.QuickPickItem & { level: Intensity })[] = [
       { label: "Light", description: "Stretches and easy moves", level: 1 },
       { label: "Medium", description: "Adds squats, lunges and planks", level: 2 },
@@ -109,11 +115,26 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     ];
     const level = await vscode.window.showQuickPick(levels, { title: "DevReps: how hard should moves be?" });
     if (level !== undefined) update(() => ({ maxIntensity: level.level, levelChangedAt: Date.now() }));
-    const injuries = await vscode.window.showQuickPick(
-      AREAS.map((area) => ({ label: area, picked: state.injuries.includes(area) })),
-      { title: "DevReps: any injuries? These areas are always avoided.", canPickMany: true },
+    await askInjuries();
+  }
+
+  async function askInjuries(): Promise<void> {
+    const { injuries } = store.read();
+    const choice = await vscode.window.showQuickPick(
+      AREAS.map((area) => ({ label: area, picked: injuries.includes(area) })),
+      { title: "DevReps: which areas hurt?", placeHolder: "Leave empty if nothing hurts. DevReps avoids what you tick.", canPickMany: true },
     );
-    if (injuries !== undefined) update(() => ({ injuries: injuries.map(({ label }) => label as Area) }));
+    if (choice !== undefined) update(() => ({ injuries: choice.map(({ label }) => label as Area) }));
+    if (!coach.hasMoves()) await warnNoMoves();
+  }
+
+  async function warnNoMoves(): Promise<void> {
+    const change = "Change Areas";
+    const choice = await vscode.window.showWarningMessage(
+      "DevReps has no moves left to suggest. Too many areas are marked as hurt or sore.",
+      change,
+    );
+    if (choice === change) await askInjuries();
   }
 
   async function changeClaude(connecting: boolean): Promise<void> {
@@ -152,6 +173,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     new vscode.Disposable(() => clearInterval(ticker)),
     vscode.window.registerWebviewViewProvider(Panel.viewId, panel),
     command("moveNow", moveNow),
+    command("start", () => {
+      coach.start();
+      void showPanel();
+    }),
+    command("later", () => coach.later()),
     command("openPanel", showPanel),
     command("setup", setup),
     command("switchPlace", () => {
@@ -192,11 +218,12 @@ function isClaudeConnected(log: vscode.LogOutputChannel): boolean {
 function readSettings(): CoachSettings {
   const settings = vscode.workspace.getConfiguration("devreps");
   return {
-    dailyLimit: settings.get("dailyLimit", 10),
-    minGapMinutes: settings.get("minGapMinutes", 25),
+    dailyLimit: settings.get("dailyLimit", 20),
+    minGapMinutes: settings.get("minGapMinutes", 20),
     quietHours: settings.get<string[]>("quietHours", []).flatMap((text) => parseQuietHours(text) ?? []),
     desktopNotifications: settings.get("desktopNotifications", true),
     celebrate: settings.get("celebrate", true),
+    remindEveryMinutes: settings.get("remindEveryMinutes", 20),
   };
 }
 

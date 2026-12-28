@@ -30,27 +30,31 @@ test("nudges after long typing, at a pause", () => {
   const session = new SessionTracker(0);
   let now = 0;
   for (; now <= 26 * MINUTE; now += 10_000) session.key(now);
-  assert.equal(session.due(now), undefined);
-  assert.equal(session.due(now + 20_000)?.reason, "typing");
+  assert.equal(session.due(now, 0), undefined);
+  assert.equal(session.due(now + 20_000, 0)?.reason, "typing");
   session.rested(now + 20_000);
-  assert.equal(session.due(now + 40_000), undefined);
+  assert.equal(session.due(now + 40_000, 0), undefined);
 });
 
 test("a break in typing starts a new streak", () => {
   const session = new SessionTracker(0);
   for (let now = 0; now <= 20 * MINUTE; now += MINUTE) session.key(now);
   for (let now = 25 * MINUTE; now <= 40 * MINUTE; now += MINUTE) session.key(now);
-  assert.equal(session.due(41 * MINUTE), undefined);
+  assert.equal(session.due(41 * MINUTE, 0), undefined);
 });
 
-test("nudges after long debugging and long sitting", () => {
+test("nudges after long debugging, and regularly unless turned off", () => {
   const debug = new SessionTracker(0);
   debug.debugStarted(0);
-  assert.equal(debug.due(19 * MINUTE), undefined);
-  assert.equal(debug.due(20 * MINUTE)?.reason, "debug");
+  assert.equal(debug.due(19 * MINUTE, 20), undefined);
+  assert.equal(debug.due(20 * MINUTE, 20)?.reason, "debug");
   debug.debugEnded();
-  assert.equal(debug.due(20 * MINUTE), undefined);
-  assert.equal(debug.due(60 * MINUTE)?.reason, "sitting");
+  assert.equal(debug.due(19 * MINUTE, 20), undefined);
+  assert.equal(debug.due(20 * MINUTE, 20)?.reason, "regular");
+  assert.equal(debug.due(60 * MINUTE, 0), undefined);
+  debug.rested(20 * MINUTE);
+  assert.equal(debug.due(39 * MINUTE, 20), undefined);
+  assert.equal(debug.due(40 * MINUTE, 20)?.reason, "regular");
 });
 
 test("reads quiet hours", () => {

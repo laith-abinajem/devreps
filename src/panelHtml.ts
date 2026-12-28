@@ -26,14 +26,15 @@ export function panelHtml({ script, style, source }: PanelAssets): string {
   <ol id="steps"></ol>
   <div id="offered" class="row">
     <button class="primary" data-send="start">Start</button>
+    <button data-send="later">In 10 minutes</button>
     <button data-send="answer" data-outcome="skipped">Skip</button>
   </div>
   <div id="active" hidden>
     <p>How was it?</p>
     <div class="row">
-      <button data-send="answer" data-outcome="easy">Easy</button>
-      <button class="primary" data-send="answer" data-outcome="done">Good</button>
-      <button data-send="answer" data-outcome="hard">Hard</button>
+      <button class="primary" data-send="answer" data-outcome="done">Done</button>
+      <button data-send="answer" data-outcome="easy">Too easy</button>
+      <button data-send="answer" data-outcome="hard">Too hard</button>
       <button data-send="answer" data-outcome="skipped">Skip</button>
     </div>
   </div>

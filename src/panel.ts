@@ -75,6 +75,8 @@ export class Panel implements vscode.WebviewViewProvider {
         return this.refresh();
       case "start":
         return this.coach.start();
+      case "later":
+        return this.coach.later();
       case "moveNow":
         return this.actions.moveNow();
       case "answer":

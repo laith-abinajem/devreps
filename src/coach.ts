@@ -1,5 +1,5 @@
 import {
-  ActivityKind, Area, AWAY_BREAK, canPrompt, dayKey, estimateSeconds, HistoryEntry, KIND_LABELS, Limits, Move,
+  ActivityKind, Area, AWAY_BREAK, canPrompt, dayKey, estimateSeconds, HistoryEntry, isAllowed, KIND_LABELS, Limits, Move,
   nextIntensity, Nudge, Outcome, pickMove, Profile, recordDuration, SessionTracker,
 } from "./core";
 import { energyToday, soreAreas, State, Store } from "./store";
@@ -13,6 +13,7 @@ const KNOWN_DELAY = 3;
 const UNKNOWN_DELAY = 15;
 const UNKNOWN_WAIT = 45;
 const OFFER_LIFETIME = 60 * SECOND;
+const SNOOZE = 10 * MINUTE;
 const NOTICED_AFTER = 20 * SECOND;
 const NOTABLE_RUN = 30;
 const IDLE_IN_WINDOW = 5 * MINUTE;
@@ -31,6 +32,7 @@ export interface Activity {
 export interface CoachSettings extends Limits {
   desktopNotifications: boolean;
   celebrate: boolean;
+  remindEveryMinutes: number;
 }
 
 export interface Current {
@@ -70,6 +72,7 @@ export class Coach {
   private offerActivity: string | undefined;
   private cancelExpiry: () => void = () => undefined;
   private lastPromptAt = -Infinity;
+  private snoozed: { move: Move; until: number } | undefined;
   private focused = true;
   private lastActive: number;
 
@@ -91,6 +94,7 @@ export class Coach {
     const away = now - this.lastActive;
     this.lastActive = now;
     if (away < LONG_AWAY) return;
+    this.snoozed = undefined;
     this.session.rested(now);
     if (away <= LONGEST_AWAY && this.quietReason() === undefined) {
       this.ui.welcomeBack(() => this.record(AWAY_BREAK, "done"));
@@ -151,12 +155,18 @@ export class Coach {
     if (this.settings().celebrate) this.offer(reason, CELEBRATION_SECONDS, this.typingAreas());
   }
 
-  /** Call regularly to catch long typing, debugging and sitting. */
+  /** Call regularly to catch long typing, long debugging and the regular reminder. */
   tick(): void {
     const now = this.clock.now();
     if (this.isAway(now)) return;
-    const nudge = this.session.due(now);
+    if (this.snoozed !== undefined) return this.remind(this.snoozed, now);
+    const nudge = this.session.due(now, this.settings().remindEveryMinutes);
     if (nudge !== undefined && this.offer(nudgeText(nudge), nudge.seconds, nudge.favor)) this.session.rested(now);
+  }
+
+  /** False when the injuries and sore areas rule out every move. */
+  hasMoves(): boolean {
+    return this.pick(LONGEST_MOVE_WINDOW, [], this.store.read(), this.clock.now()) !== undefined;
   }
 
   /** Starts a move on request, whatever the limits say. Returns false when none fits. */
@@ -176,6 +186,14 @@ export class Coach {
     if (this.current?.phase !== "offered") return;
     this.cancelExpiry();
     this.current = { ...this.current, phase: "active" };
+    this.ui.changed();
+  }
+
+  /** Puts the offer away and brings it back in ten minutes. */
+  later(): void {
+    if (this.current?.phase !== "offered") return;
+    this.snoozed = { move: this.current.move, until: this.clock.now() + SNOOZE };
+    this.clear();
     this.ui.changed();
   }
 
@@ -200,10 +218,26 @@ export class Coach {
 
   private offer(reason: string, waitSeconds: number, favor: readonly Area[], activityId?: string): boolean {
     const now = this.clock.now();
-    if (this.current !== undefined || this.isAway(now) || this.quietReason() !== undefined) return false;
+    if (this.current !== undefined || this.snoozed !== undefined || this.isAway(now) || this.quietReason() !== undefined) return false;
     const move = this.pick(waitSeconds, favor, this.store.read(), now);
     if (move === undefined) return false;
+    this.show(move, reason, activityId);
+    return true;
+  }
 
+  /** The user asked for this one, so only a pause or quiet hours hold it back. */
+  private remind({ move, until }: { move: Move; until: number }, now: number): void {
+    const quiet = this.quietReason();
+    if (now < until || this.current !== undefined || quiet === "paused" || quiet === "quiet-hours") return;
+    this.snoozed = undefined;
+    const state = this.store.read();
+    const context = { profile: this.profile(state, now), waitSeconds: LONGEST_MOVE_WINDOW, favor: [], history: state.history, now };
+    const next = isAllowed(move, context) ? move : pickMove(this.moves, context);
+    if (next !== undefined) this.show(next, "Your reminder");
+  }
+
+  private show(move: Move, reason: string, activityId?: string): void {
+    const now = this.clock.now();
     const offered: Current = { move, reason, phase: "offered" };
     this.current = offered;
     this.offerActivity = activityId;
@@ -220,7 +254,6 @@ export class Coach {
       else this.answer("skipped");
     });
     this.ui.changed();
-    return true;
   }
 
   private withdraw(): void {
@@ -247,17 +280,23 @@ export class Coach {
       const maxIntensity = nextIntensity(state.maxIntensity, known);
       return maxIntensity === state.maxIntensity ? { history } : { history, maxIntensity, levelChangedAt: now };
     }, now);
-    if (outcome !== "skipped" && outcome !== "ignored") this.session.rested(now);
+    if (outcome !== "skipped" && outcome !== "ignored") {
+      this.snoozed = undefined;
+      this.session.rested(now);
+    }
     this.ui.changed();
   }
 
   private pick(waitSeconds: number, favor: readonly Area[], state: State, now: number): Move | undefined {
-    const profile: Profile = {
+    return pickMove(this.moves, { profile: this.profile(state, now), waitSeconds, favor, history: state.history, now });
+  }
+
+  private profile(state: State, now: number): Profile {
+    return {
       place: state.place ?? "office",
       injuries: [...state.injuries, ...soreAreas(state, now)],
       maxIntensity: energyToday(state, now) === "tired" ? 1 : state.maxIntensity,
     };
-    return pickMove(this.moves, { profile, waitSeconds, favor, history: state.history, now });
   }
 
   private typingAreas(): readonly Area[] {
@@ -270,7 +309,7 @@ export class Coach {
 }
 
 function nudgeText(nudge: Nudge): string {
-  return { typing: "Long typing streak", debug: "Long debugging session", sitting: "An hour of sitting" }[nudge.reason];
+  return { typing: "Long typing streak", debug: "Long debugging session", regular: "Time for a break" }[nudge.reason];
 }
 
 export const needsPlace = (state: State, now: number): boolean => state.placeDay !== dayKey(now);

@@ -11,7 +11,8 @@ DevReps suggests a move that fits the time you have to wait, shows it with an an
 - **Fits the wait.** It learns how long your tests, builds, installs and tasks take, and picks a move that fits.
 - **Fits the place.** Office moves are discreet. Squats and push-ups appear only at home. Switch from the status bar.
 - **Fits you.** It avoids injured and sore areas, goes easy on tired days, and adjusts the level to your answers.
-- **Notices long sessions.** It suggests a break after long typing, long debugging or an hour of sitting, once you pause.
+- **Reminds you by itself.** It suggests looking away or a short move every 20 minutes, and after long typing or debugging, once you pause. Not a good moment? **In 10 minutes** brings it back.
+- **Gives you time to get up.** A 3-2-1 countdown runs before each move.
 - **Reaches you in other apps.** A desktop notification tells you when to move and when your work is ready.
 - **Shows your progress.** An activity graph, a streak and a weekly summary.
 
@@ -27,8 +28,9 @@ DevReps cannot see other AI agents yet, unless they run builds or tests in the t
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `devreps.dailyLimit` | 10 | The most prompts per day |
-| `devreps.minGapMinutes` | 25 | The shortest time between two prompts |
+| `devreps.remindEveryMinutes` | 20 | Suggest a move after this many minutes without one; `0` turns it off |
+| `devreps.dailyLimit` | 20 | The most prompts per day |
+| `devreps.minGapMinutes` | 20 | The shortest time between two prompts |
 | `devreps.quietHours` | none | Times without prompts, such as `12:00-13:00` |
 | `devreps.desktopNotifications` | on | Notify you when you are in another app |
 | `devreps.celebrate` | on | Suggest a move after passing tests and commits |

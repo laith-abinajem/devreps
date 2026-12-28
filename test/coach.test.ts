@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Activity, Coach, CoachSettings } from "../src/coach";
-import { Move, parseMoves, parsePoses } from "../src/core";
+import { AREAS, Move, parseMoves, parsePoses } from "../src/core";
 import { State, Store } from "../src/store";
 
 const load = (name: string): unknown => JSON.parse(readFileSync(join(process.cwd(), "moves", name), "utf8"));
@@ -22,7 +22,7 @@ function setup(state: Partial<State> = { place: "home" }, settings: Partial<Coac
   const coach = new Coach(
     moves,
     store,
-    () => ({ dailyLimit: 10, minGapMinutes: 20, quietHours: [], desktopNotifications: true, celebrate: true, ...settings }),
+    () => ({ dailyLimit: 10, minGapMinutes: 20, quietHours: [], desktopNotifications: true, celebrate: true, remindEveryMinutes: 20, ...settings }),
     {
       offer: (move, reason, answer) => offers.push({ move, reason, answer }),
       desktop: (title) => desktop.push(title),
@@ -171,6 +171,59 @@ test("respects sore areas, tired days and the level", () => {
   assert.ok(seen.has("neck-tilt"), "an expired sore area is allowed again");
 });
 
+test("knows when injuries and sore areas leave no moves", () => {
+  assert.equal(setup().coach.hasMoves(), true);
+  assert.equal(setup({ place: "office", injuries: [...AREAS] }).coach.hasMoves(), false);
+  const sore = Object.fromEntries(AREAS.map((area) => [area, START + 1000]));
+  const { coach, advance } = setup({ place: "office", sore });
+  assert.equal(coach.hasMoves(), false);
+  advance(2);
+  assert.equal(coach.hasMoves(), true, "sore areas expire");
+});
+
+test("brings a postponed move back after ten minutes, unless the user moved", () => {
+  const { coach, offers, advance, outcomes } = setup();
+  const tickFor = (minutes: number) => {
+    for (let i = 0; i < minutes; i++) {
+      advance(60);
+      coach.presence(true, true);
+      coach.tick();
+    }
+  };
+  coach.celebrate("Tests passed");
+  coach.later();
+  assert.equal(coach.current, undefined);
+  assert.deepEqual(outcomes(), []);
+  tickFor(9);
+  coach.celebrate("Tests passed");
+  assert.equal(offers.length, 1, "nothing else shows while a reminder waits");
+  tickFor(1);
+  assert.equal(offers[1]?.reason, "Your reminder");
+  assert.equal(offers[1].move, offers[0]?.move);
+
+  coach.later();
+  coach.moveNow();
+  coach.answer("done");
+  tickFor(15);
+  assert.equal(offers.length, 2, "a finished move cancels the reminder");
+});
+
+test("a reminder waits for a pause to end", () => {
+  const { coach, store, offers, advance } = setup();
+  coach.celebrate("Tests passed");
+  coach.later();
+  store.update(() => ({ pausedUntil: START + 20 * 60_000 }), START);
+  for (let i = 0; i < 19; i++) {
+    advance(60);
+    coach.presence(true, true);
+    coach.tick();
+  }
+  assert.equal(offers.length, 1);
+  advance(120);
+  coach.tick();
+  assert.equal(offers.length, 2);
+});
+
 test("raises the level once per streak", () => {
   const { coach, store, advance } = setup();
   for (let i = 0; i < 4; i++) {
@@ -181,19 +234,19 @@ test("raises the level once per streak", () => {
   assert.equal(store.read().maxIntensity, 2);
 });
 
-test("celebrates passing tests, and nudges after an hour of sitting", () => {
+test("celebrates passing tests, and reminds by itself after 20 minutes", () => {
   const { coach, offers, advance } = setup();
   coach.started({ id: "t", key: "t", kind: "test" });
   advance(5);
   coach.ended("t", true);
   assert.equal(offers[0]?.reason, "Tests passed");
   offers[0].answer("skip");
-  for (let i = 0; i < 61; i++) {
+  for (let i = 0; i < 21; i++) {
     advance(60);
     coach.presence(true, true);
     coach.tick();
   }
-  assert.equal(offers[1]?.reason, "An hour of sitting");
+  assert.equal(offers[1]?.reason, "Time for a break");
 });
 
 test("keeps a damaged data file and starts fresh", () => {

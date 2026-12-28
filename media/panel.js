@@ -2,6 +2,7 @@
 (() => {
   const vscode = acquireVsCodeApi();
   const SVG = "http://www.w3.org/2000/svg";
+  const COUNTDOWN = 3;
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)");
   /** @param {string} id @returns {any} */
   const $ = (id) => document.getElementById(id);
@@ -48,7 +49,8 @@
     drawFigure(current.poses[0], current.poses[1], REDUCED.matches ? 1 : swing * swing * (3 - 2 * swing));
     if (current.phase === "active") {
       const left = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
-      const text = left > 0 ? `${left}s` : "Done!";
+      const { seconds } = current.move;
+      const text = left > seconds ? `Get ready: ${left - seconds}` : left > 0 ? `${left}s` : "Done!";
       if ($("timer").textContent !== text) $("timer").textContent = text;
     }
   }
@@ -74,7 +76,7 @@
     $("active").hidden = !active;
     if (active && timedKey !== current.key) {
       timedKey = current.key;
-      endsAt = current.startedAt + current.move.seconds * 1000;
+      endsAt = current.startedAt + (COUNTDOWN + current.move.seconds) * 1000;
     }
   }
 
